@@ -261,6 +261,43 @@ class SunatFlowIT extends IntegrationTest {
         assertThat(get("/api/v1/boletas/abc", auth).statusCode()).isEqualTo(404);
     }
 
+    /** Atributos del ítem (catálogo 55, transporte de pasajeros): se guardan en la base y llegan al XML que recibe SUNAT. */
+    @Test
+    @Order(6)
+    void atributosDelItemDeTransporteLlegaAlXmlYSeGuardan() throws Exception {
+        String hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")).toString();
+        String atributos = "[{\"codigo\":\"3050\",\"valor\":\"12\"},{\"codigo\":\"3054\",\"valor\":\"JUAN PEREZ\"},"
+                + "{\"codigo\":\"3059\",\"fecha_inicio\":\"2026-12-15\"},{\"codigo\":\"3060\",\"hora_inicio\":\"08:00:00\"}]";
+        String item = "\"items\":[{\"descripcion\":\"Pasaje Huánuco - Tingo María\",\"unidad\":\"ZZ\",\"cantidad\":1,\"precio_unitario\":25,\"atributos\":" + atributos + "}]";
+
+        // Código fuera del catálogo: 422 con la ruta del campo, y no se crea nada
+        HttpResponse<String> mala = send("POST", "/api/v1/boletas", "{\"serie\":\"B001\",\"fecha_emision\":\"" + hoy + "\",\"solo_registro\":true,"
+                + "\"cliente\":{\"tipo_doc\":\"1\",\"num_doc\":\"12345678\",\"razon_social\":\"JUAN PEREZ\"},"
+                + "\"items\":[{\"descripcion\":\"x\",\"unidad\":\"ZZ\",\"cantidad\":1,\"precio_unitario\":25,\"atributos\":[{\"codigo\":\"9999\",\"valor\":\"1\"}]}]}", auth);
+        assertThat(mala.statusCode()).as(mala.body()).isEqualTo(422);
+        assertThat(mala.body()).contains("items.0.atributos.0.codigo");
+
+        // Boleta solo registro: se guarda el jsonb en boleta_items
+        HttpResponse<String> bol = send("POST", "/api/v1/boletas", "{\"serie\":\"B001\",\"fecha_emision\":\"" + hoy + "\",\"solo_registro\":true,"
+                + "\"cliente\":{\"tipo_doc\":\"1\",\"num_doc\":\"12345678\",\"razon_social\":\"JUAN PEREZ\"}," + item + "}", auth);
+        assertThat(bol.statusCode()).as(bol.body()).isEqualTo(201);
+        long bid = ((Number) datos(bol).get("id")).longValue();
+        String guardado = jdbc.queryForObject("SELECT atributos::text FROM boleta_items WHERE boleta_id = ?", String.class, bid);
+        assertThat(guardado).contains("\"3050\"").contains("JUAN PEREZ").contains("2026-12-15").contains("08:00:00");
+
+        // Factura: se envía y el XML que recibe SUNAT lleva las propiedades
+        int before = SUNAT.received.size();
+        HttpResponse<String> fac = send("POST", "/api/v1/facturas", "{\"serie\":\"F001\",\"fecha_emision\":\"2026-10-24\",\"cliente\":{\"tipo_doc\":\"6\","
+                + "\"num_doc\":\"20601234567\",\"razon_social\":\"EMPRESA CLIENTE S.A.C.\"}," + item + "}", auth);
+        assertThat(fac.statusCode()).as(fac.body()).isEqualTo(201);
+        long fid = ((Number) datos(fac).get("id")).longValue();
+        await("/api/v1/facturas/" + fid, x -> estado(x).equals("aceptado"));
+        String xml = SUNAT.received.get(before).xml();
+        assertThat(xml).contains("<cac:AdditionalItemProperty>").contains(">3050</cbc:NameCode>").contains("<cbc:Value>JUAN PEREZ</cbc:Value>")
+                .contains("<cbc:StartDate>2026-12-15</cbc:StartDate>").contains("<cbc:StartTime>08:00:00</cbc:StartTime>");
+        assertThat(SUNAT.received.get(before).signatureValid()).isTrue();
+    }
+
     @Test
     @Order(5)
     void validacionesDeNegocio() throws Exception {

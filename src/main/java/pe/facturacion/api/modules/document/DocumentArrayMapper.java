@@ -121,6 +121,9 @@ public final class DocumentArrayMapper {
             if (!Php.empty(i.descuentos)) {
                 m.put("descuentos", i.descuentos);
             }
+            if (!Php.empty(i.atributos)) {
+                m.put("atributos", i.atributos);
+            }
             items.add(m);
         }
         data.put("items", items);

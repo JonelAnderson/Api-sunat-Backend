@@ -112,6 +112,13 @@ public final class SaleModels {
         public LocalDate fechaPago;
     }
 
+    /**
+     * Propiedad del ítem (catálogo 55): {@code cac:AdditionalItemProperty}. {@code value} va en {@code cbc:Value};
+     * {@code fecInicio} / {@code horaInicio} van en {@code cac:UsabilityPeriod} ({@code StartDate} / {@code StartTime}).
+     */
+    public record ItemProperty(String code, String name, String value, String fecInicio, String horaInicio) {
+    }
+
     public static class SaleDetail {
         public String unidad;
         public Double cantidad;
@@ -139,6 +146,8 @@ public final class SaleModels {
         public Double mtoValorGratuito;
         public List<Charge> descuentos;
         public List<Charge> cargos;
+        /** Propiedades del ítem (catálogo 55); {@code null} = sin propiedades (el XML no cambia). */
+        public List<ItemProperty> atributos;
     }
 
     /** {@code Greenter\Model\Sale\Invoice} (factura 01 y boleta 03). */

@@ -258,6 +258,7 @@ public class CreateSaleDocumentAction {
         i.mtoPrecioUnitario = dec(c.get("mto_precio_unitario"));
         i.descuento = dec(c.get("descuento"));
         i.descuentos = c.get("descuentos");
+        i.atributos = c.get("atributos");
         i.tipSisIsc = c.get("tip_sis_isc") == null ? null : Php.toStr(c.get("tip_sis_isc"));
         i.porcentajeIsc = dec(c.get("porcentaje_isc"));
         i.factorIcbper = dec(c.get("factor_icbper"));
