@@ -488,6 +488,7 @@ public final class InvoiceModelBuilder {
         if (!empty(item.get("cod_producto_sunat"))) {
             detail.codProdSunat = toStr(item.get("cod_producto_sunat"));
         }
+        detail.atributos = ItemPropertyRules.toModel(item.get("atributos"));
 
         if (isGratuito || isGratuitoGravado) {
             double mtoValorGratuito = toFloat(coalesce(item, "mto_valor_unitario", 0L));

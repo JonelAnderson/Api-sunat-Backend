@@ -160,14 +160,15 @@ public class SaleDocumentRepository {
                     .addValue("pi", i.porcentajeIgv).addValue("igv", i.igv).addValue("tip", i.tipAfeIgv).addValue("isc", i.isc)
                     .addValue("icbper", i.icbper).addValue("ti", i.totalImpuestos).addValue("pu", i.mtoPrecioUnitario)
                     .addValue("descuento", i.descuento).addValue("descuentos", json(i.descuentos))
+                    .addValue("atributos", json(i.atributos))
                     .addValue("tsi", i.tipSisIsc).addValue("pisc", i.porcentajeIsc).addValue("fi", i.factorIcbper)
                     .addValue("now", now);
             GeneratedKeyHolder keys = new GeneratedKeyHolder();
             jdbc.update("INSERT INTO " + d.kind.itemsTable + " (" + d.kind.itemsFk + ", codigo, cod_producto_sunat, descripcion, unidad, cantidad, "
                     + "mto_valor_unitario, mto_valor_venta, mto_base_igv, porcentaje_igv, igv, tip_afe_igv, isc, icbper, "
-                    + "total_impuestos, mto_precio_unitario, descuento, descuentos, tip_sis_isc, porcentaje_isc, factor_icbper, created_at, updated_at) "
+                    + "total_impuestos, mto_precio_unitario, descuento, descuentos, atributos, tip_sis_isc, porcentaje_isc, factor_icbper, created_at, updated_at) "
                     + "VALUES (:doc, :codigo, :cps, :descripcion, :unidad, :cantidad, :vu, :vv, :bi, :pi, :igv, :tip, :isc, :icbper, "
-                    + ":ti, :pu, :descuento, CAST(:descuentos AS jsonb), :tsi, :pisc, :fi, :now, :now)", p, keys, new String[] {"id"});
+                    + ":ti, :pu, :descuento, CAST(:descuentos AS jsonb), CAST(:atributos AS jsonb), :tsi, :pisc, :fi, :now, :now)", p, keys, new String[] {"id"});
             i.id = keys.getKey().longValue();
         }
     }
@@ -427,6 +428,7 @@ public class SaleDocumentRepository {
         i.mtoPrecioUnitario = rs.getBigDecimal("mto_precio_unitario");
         i.descuento = rs.getBigDecimal("descuento");
         i.descuentos = jsonValue(rs, "descuentos");
+        i.atributos = has(rs, "atributos") ? jsonValue(rs, "atributos") : null;
         i.tipSisIsc = rs.getString("tip_sis_isc");
         i.porcentajeIsc = rs.getBigDecimal("porcentaje_isc");
         i.factorIcbper = rs.getBigDecimal("factor_icbper");

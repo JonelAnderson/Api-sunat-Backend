@@ -13,6 +13,7 @@ import pe.facturacion.api.sunat.model.SaleModels.Company;
 import pe.facturacion.api.sunat.model.SaleModels.Cuota;
 import pe.facturacion.api.sunat.model.SaleModels.Document;
 import pe.facturacion.api.sunat.model.SaleModels.Invoice;
+import pe.facturacion.api.sunat.model.SaleModels.ItemProperty;
 import pe.facturacion.api.sunat.model.SaleModels.Legend;
 import pe.facturacion.api.sunat.model.SaleModels.Prepayment;
 import pe.facturacion.api.sunat.model.SaleModels.SaleDetail;
@@ -391,9 +392,41 @@ public final class InvoiceXmlBuilder {
         if (Php.truthy(d.codProdSunat)) {
             x.open("cac:CommodityClassification").el("cbc:ItemClassificationCode", d.codProdSunat).close("cac:CommodityClassification");
         }
+        itemProperties(x, d.atributos);
         x.close("cac:Item");
         x.open("cac:Price").el("cbc:PriceAmount", "currencyID", cur, nFormatLimit(d.mtoValorUnitario, 10)).close("cac:Price");
         x.close("cac:InvoiceLine");
+    }
+
+    /**
+     * {@code cac:AdditionalItemProperty} (catálogo 55). Con los atributos de lista del anexo de SUNAT ({@code listName},
+     * {@code listAgencyName}, {@code listURI}) en el {@code NameCode}. La fecha y la hora van en {@code UsabilityPeriod}
+     * ({@code StartDate} antes de {@code StartTime}, como exige UBL).
+     */
+    private static void itemProperties(XmlWriter x, List<ItemProperty> properties) {
+        if (properties == null) {
+            return;
+        }
+        for (ItemProperty p : properties) {
+            x.open("cac:AdditionalItemProperty");
+            x.el("cbc:Name", p.name());
+            x.openAttrs("cbc:NameCode", "listName", "Propiedad del item", "listAgencyName", "PE:SUNAT",
+                    "listURI", "urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo55").text(p.code()).close("cbc:NameCode");
+            if (p.value() != null) {
+                x.el("cbc:Value", p.value());
+            }
+            if (p.fecInicio() != null || p.horaInicio() != null) {
+                x.open("cac:UsabilityPeriod");
+                if (p.fecInicio() != null) {
+                    x.el("cbc:StartDate", p.fecInicio());
+                }
+                if (p.horaInicio() != null) {
+                    x.el("cbc:StartTime", p.horaInicio());
+                }
+                x.close("cac:UsabilityPeriod");
+            }
+            x.close("cac:AdditionalItemProperty");
+        }
     }
 
     private static void allowances(XmlWriter x, List<Charge> charges, String indicator, String cur) {

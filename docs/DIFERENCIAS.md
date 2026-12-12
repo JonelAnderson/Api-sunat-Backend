@@ -282,6 +282,15 @@ Ubigeo: la referencia ahora también tiene `GET catalogos/ubigeo/{regiones|provi
 `Api/V1/UbigeoController.php`), con las mismas rutas que `catalog/UbigeoController.java`. No hay diferencia de ruta; las
 respuestas no se compararon con el oráculo (la búsqueda sin tildes está en #22).
 
+## Propiedades del ítem: transporte terrestre de pasajeros (2026-12-12)
+
+| # | Tipo | Tema | API-PRO (referencia) | Esta API |
+|---|---|---|---|---|
+| 155 | N | `items[].atributos` en factura y boleta | Los ítems de factura/boleta no admiten `cac:AdditionalItemProperty` (la plantilla de Greenter solo lo trae en la liquidación de compra) | Campo **opcional** `atributos: [{codigo, nombre?, valor?, fecha_inicio?, hora_inicio?}]` por ítem, con los códigos 3050–3060 del catálogo 55 (RS 114-2019/SUNAT, «Información adicional - transporte terrestre de pasajeros», que SUNAT pide en factura **y boleta**): asiento, manifiesto, documento y tipo (cat. 06) del pasajero, nombres, origen y destino (ubigeo cat. 13 y dirección), fecha y hora de inicio. Sin el campo el XML no cambia (pruebas de paridad intactas). Valida en 422 con la ruta `items.N.atributos.M.campo` (`ItemPropertyRules`); se guarda en `*_items.atributos` (jsonb, V14) y se reconstruye al enviar |
+| 156 | N | `cbc:StartTime` en `cac:UsabilityPeriod` | El modelo de Greenter solo conoce `StartDate`, `EndDate` y `Duration` | La hora de inicio programado (código 3060) va en `cac:UsabilityPeriod/cbc:StartTime` (hh:mm:ss), tal como el anexo de SUNAT. Es una extensión deliberada; el XML firmado valida contra UBL 2.1 |
+
+Las notas de crédito y débito no copian estos datos (una nota tipo 03 corrige los datos del pasajero con sus propios ítems).
+
 ## Pendiente de registrar en fases siguientes
 
 SIRE (fase posterior).

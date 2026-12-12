@@ -193,6 +193,9 @@ public class DocumentCalculationService {
             c.put("mto_precio_unitario", precioUnitario);
             c.put("descuento", item.get("descuento") != null ? toFloat(item.get("descuento")) : descuentoBase);
             c.put("descuentos", recalculated != null ? recalculated : item.get("descuentos"));
+            // Propiedades del ítem (catálogo 55, p. ej. transporte de pasajeros): se validan y pasan tal cual
+            pe.facturacion.api.sunat.builder.ItemPropertyRules.validate(calculated.size(), item.get("atributos"));
+            c.put("atributos", item.get("atributos"));
             // Corrección (DIFERENCIAS): API-PRO no guardaba estos tres y el XML los recalculaba
             c.put("tip_sis_isc", item.get("tip_sis_isc"));
             c.put("porcentaje_isc", item.get("porcentaje_isc") != null ? porcentajeIsc : null);

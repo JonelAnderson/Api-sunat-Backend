@@ -109,6 +109,8 @@ public class SaleDocument {
         public BigDecimal mtoPrecioUnitario = BigDecimal.ZERO;
         public BigDecimal descuento = BigDecimal.ZERO;
         public Object descuentos;
+        /** Propiedades del ítem (catálogo 55): lista de mapas {codigo, nombre, valor, fecha_inicio, hora_inicio}. */
+        public Object atributos;
         public String tipSisIsc;
         public BigDecimal porcentajeIsc;
         public BigDecimal factorIcbper;
