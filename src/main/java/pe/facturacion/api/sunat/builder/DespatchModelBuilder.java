@@ -119,6 +119,9 @@ public final class DespatchModelBuilder {
     private static Shipment shipment(Map<String, Object> data, String tipo) {
         Shipment s = new Shipment();
         s.codTraslado = Php.toStr(data.get("cod_traslado"));
+        if (!"31".equals(tipo) && "13".equals(s.codTraslado) && !Php.toStr(data.get("des_traslado")).isBlank()) {
+            s.desTraslado = Php.toStr(data.get("des_traslado")).trim();
+        }
         s.modTraslado = Php.toStr(data.get("mod_traslado"));
         s.fecTraslado = PhpDates.parseDate(Php.toStr(data.get("fecha_traslado")));
         s.pesoTotal = Php.toFloat(data.get("peso_total"));

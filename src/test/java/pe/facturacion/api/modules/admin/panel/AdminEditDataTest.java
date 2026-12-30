@@ -28,6 +28,7 @@ class AdminEditDataTest {
         g.put("destinatario_num_doc", "20601234567");
         g.put("destinatario_razon_social", "CLIENTE SAC");
         g.put("cod_traslado", "01");
+        g.put("des_traslado", null);
         g.put("mod_traslado", "02");
         g.put("fecha_traslado", LocalDate.of(2026, 11, 24));
         g.put("fecha_entrega_transportista", null);
@@ -65,7 +66,7 @@ class AdminEditDataTest {
     void guia_remitente_trae_todo_lo_que_el_put_necesita_sin_correlativo() {
         Map<String, Object> d = AdminEditData.guide(guia("09"));
         assertThat(d).containsEntry("tipo_documento", "09").containsEntry("serie", "T001").containsEntry("fecha_emision", "2026-11-23")
-                .containsEntry("cod_traslado", "01").containsEntry("mod_traslado", "02").containsEntry("fecha_traslado", "2026-11-24")
+                .containsEntry("cod_traslado", "01").containsEntry("des_traslado", null).containsEntry("mod_traslado", "02").containsEntry("fecha_traslado", "2026-11-24")
                 .containsEntry("fecha_entrega_transportista", null).containsEntry("peso_total", 12.5).containsEntry("num_bultos", 2L)
                 .containsEntry("partida_ruc", "20000000001").containsEntry("partida_cod_local", "0001")
                 .containsEntry("indicadores", List.of("SUNAT_Envio_IndicadorTrasladoVehiculoM1L"))

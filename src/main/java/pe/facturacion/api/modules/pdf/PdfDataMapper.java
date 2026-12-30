@@ -294,7 +294,8 @@ public class PdfDataMapper {
             conductores.add(q);
         }
         Map<String, Object> dsp = new LinkedHashMap<>();
-        dsp.put("cod_traslado", g.get("cod_traslado"));
+        String desTraslado = "13".equals(g.get("cod_traslado")) ? Php.toStr(g.get("des_traslado")).trim() : "";
+        dsp.put("cod_traslado", desTraslado.isEmpty() ? g.get("cod_traslado") : g.get("cod_traslado") + " - " + desTraslado);
         dsp.put("mod_traslado", g.get("mod_traslado"));
         dsp.put("fecha_traslado", g.get("fecha_traslado") == null ? "" : g.get("fecha_traslado").toString());
         dsp.put("peso_total", Php.toFloat(g.get("peso_total")));
