@@ -60,6 +60,7 @@ public class DatabaseSeeder implements ApplicationRunner {
         if (!props.seed()) {
             ensurePlans();
             ensureUbigeo();
+            ensureUnspsc();
             return;
         }
         tx.executeWithoutResult(s -> seedPlans());
@@ -126,13 +127,25 @@ public class DatabaseSeeder implements ApplicationRunner {
 
     // ------------------------------------------------------------------ catálogos
 
+    /**
+     * El catálogo N.° 25 también es un dato base: con {@code APP_SEED=false} (producción) y la tabla vacía, la API rechazaría todo
+     * comprobante con código de producto SUNAT, aunque el código fuera válido. Si ya tiene datos no toca nada.
+     */
+    private void ensureUnspsc() {
+        try {
+            seedUnspscCodes();
+            seedUnspscTaxonomy();
+        } catch (Exception e) {
+            log.warn("UNSPSC: no se pudo cargar el catálogo ({}).", e.getClass().getSimpleName());
+        }
+    }
+
     private void seedUnspscCodes() throws IOException {
         Integer count = jdbc.queryForObject("SELECT count(*) FROM unspsc_codes", Integer.class);
         if (count != null && count > 0) {
             return;
         }
-        List<Object[]> batch = new ArrayList<>();
-        int total = 0;
+        List<Object[]> rows = new ArrayList<>();
         try (BufferedReader r = reader("seed/unspsc_v14.csv")) {
             CsvReader.next(r); // cabecera
             List<String> row;
@@ -140,14 +153,11 @@ public class DatabaseSeeder implements ApplicationRunner {
                 if (row.size() < 3 || row.get(0).isEmpty()) {
                     continue;
                 }
-                batch.add(new Object[] {row.get(0), substr(row.get(1), 255), row.get(2)});
-                if (batch.size() >= 2000) {
-                    total += flush("INSERT INTO unspsc_codes (codigo, descripcion, clase) VALUES (?, ?, ?)", batch);
-                }
+                rows.add(new Object[] {row.get(0), substr(row.get(1), 255), row.get(2)});
             }
         }
-        total += flush("INSERT INTO unspsc_codes (codigo, descripcion, clase) VALUES (?, ?, ?)", batch);
-        log.info("UNSPSC v14: {} códigos cargados.", total);
+        insertAll("INSERT INTO unspsc_codes (codigo, descripcion, clase) VALUES (?, ?, ?) ON CONFLICT (codigo) DO NOTHING", rows);
+        log.info("UNSPSC v14: {} códigos cargados.", rows.size());
     }
 
     private void seedUnspscTaxonomy() throws IOException {
@@ -155,8 +165,7 @@ public class DatabaseSeeder implements ApplicationRunner {
         if (count != null && count > 0) {
             return;
         }
-        List<Object[]> batch = new ArrayList<>();
-        int total = 0;
+        List<Object[]> rows = new ArrayList<>();
         try (BufferedReader r = reader("seed/unspsc_taxonomy.csv")) {
             CsvReader.next(r);
             List<String> row;
@@ -164,14 +173,11 @@ public class DatabaseSeeder implements ApplicationRunner {
                 if (row.size() < 4 || row.get(1).isEmpty()) {
                     continue;
                 }
-                batch.add(new Object[] {row.get(0), row.get(1), substr(row.get(2), 255), row.get(3).isEmpty() ? null : row.get(3)});
-                if (batch.size() >= 1000) {
-                    total += flush("INSERT INTO unspsc_taxonomy (nivel, codigo, nombre, parent) VALUES (?, ?, ?, ?)", batch);
-                }
+                rows.add(new Object[] {row.get(0), row.get(1), substr(row.get(2), 255), row.get(3).isEmpty() ? null : row.get(3)});
             }
         }
-        total += flush("INSERT INTO unspsc_taxonomy (nivel, codigo, nombre, parent) VALUES (?, ?, ?, ?)", batch);
-        log.info("UNSPSC taxonomía: {} niveles cargados.", total);
+        insertAll("INSERT INTO unspsc_taxonomy (nivel, codigo, nombre, parent) VALUES (?, ?, ?, ?) ON CONFLICT (nivel, codigo) DO NOTHING", rows);
+        log.info("UNSPSC taxonomía: {} niveles cargados.", rows.size());
     }
 
     /**
@@ -310,14 +316,13 @@ public class DatabaseSeeder implements ApplicationRunner {
 
     // ------------------------------------------------------------------ utilidades
 
-    private int flush(String sql, List<Object[]> batch) {
-        if (batch.isEmpty()) {
-            return 0;
-        }
-        int n = batch.size();
-        jdbc.batchUpdate(sql, batch);
-        batch.clear();
-        return n;
+    /** Por lotes y todo o nada: una carga cortada a medias dejaría la tabla con datos y no se completaría nunca. */
+    private void insertAll(String sql, List<Object[]> rows) {
+        tx.executeWithoutResult(s -> {
+            for (int i = 0; i < rows.size(); i += 2000) {
+                jdbc.batchUpdate(sql, rows.subList(i, Math.min(i + 2000, rows.size())));
+            }
+        });
     }
 
     private static BufferedReader reader(String classpath) throws IOException {
