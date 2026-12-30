@@ -114,7 +114,7 @@ Otras variables útiles al empezar (todas opcionales):
 
 | Variable | Valor por defecto | Para qué |
 |---|---|---|
-| `APP_SEED` | `true` | Carga catálogos (UNSPSC, ubigeo), planes y una **empresa demo en BETA** (RUC `20000000001`). Debe estar en `true` al menos en el primer arranque. |
+| `APP_SEED` | `true` | Carga catálogos (UNSPSC, ubigeo), planes y una **empresa demo en BETA** (RUC `20000000001`). Con `false`, los catálogos y los planes se cargan igual si sus tablas están vacías; solo no se crea la empresa demo. |
 | `DEMO_API_KEY` / `DEMO_API_SECRET` | vacías | Credenciales fijas para la empresa demo; si quedan vacías se generan solas (ver §7). |
 | `INTERNAL_TOKEN` | vacía | Token para integraciones internas sin límite de peticiones (cabecera `X-Internal-Token`). |
 | `MAIL_*` | vacías | Servidor SMTP para la recuperación de credenciales por correo. |
@@ -557,7 +557,7 @@ con `{ "active": false }` cierra todas sus sesiones al instante.
 | Secretos | `INTERNAL_TOKEN`, `SAAS_BRIDGE_SECRET`, `MAIL_*`, `LOOKUP_API_TOKEN` según los use; `CORS_ALLOWED_ORIGINS` si un navegador llama a la API. |
 | Registro y suscripción | `REGISTRO_PUBLICO_ENABLED` y `SUSCRIPCION_AUTOSERVICIO_ENABLED` vienen en `false` (`POST /api/v1/registro` y crear / cambiar de plan / cancelar en `/api/v1/suscripcion` responden 404). Enciéndalas solo si las empresas se dan de alta o cambian de plan por su cuenta; con la consola de plataforma se gestionan desde ella. |
 | Alertas | `OPS_WEBHOOK_URL` para enterarse de certificados por vencer, trabajos fallidos y caídas. |
-| Datos iniciales | El primer arranque necesita `APP_SEED=true` (catálogos y planes; también crea la empresa demo, que siempre es BETA y no emite en producción). Después puede pasarse a `false`. |
+| Datos iniciales | Con `APP_SEED=false` la API carga sola los catálogos (UNSPSC, ubigeo) y los planes si sus tablas están vacías. `true` además crea la empresa demo, que siempre es BETA y no emite en producción. |
 | Respaldos | Programe los respaldos de §10.3 y pruebe restaurarlos. |
 | Panel de administración | `ADMIN_JWT_SECRET` propio de producción (≥ 32 bytes), `ADMIN_ALLOWED_ORIGINS` con la URL HTTPS del panel y el primer superadmin (§10.4). Sin la clave el panel queda apagado. |
 | Portal de clientes | `PORTAL_JWT_SECRET` propio (≥ 32 bytes y distinto de `ADMIN_JWT_SECRET`) y `PORTAL_ALLOWED_ORIGINS` con la URL HTTPS del portal (§10.5). Sin la clave el portal queda apagado. |
