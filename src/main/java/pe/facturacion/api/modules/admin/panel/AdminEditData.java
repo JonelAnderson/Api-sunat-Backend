@@ -72,6 +72,7 @@ public class AdminEditData {
         if (!grt) {
             // La GRT no lleva motivo ni modalidad (las columnas guardan "01" solo porque son NOT NULL)
             m.put("cod_traslado", g.get("cod_traslado"));
+            m.put("des_traslado", g.get("des_traslado"));
             m.put("mod_traslado", g.get("mod_traslado"));
         }
         m.put("fecha_traslado", day(g.get("fecha_traslado")));

@@ -96,6 +96,7 @@ public class GuideRequest {
         r.put("comprador.num_doc", "required_with:comprador|string|max:15");
         r.put("comprador.razon_social", "required_with:comprador|string|max:255");
         r.put("cod_traslado", "required_unless:tipo_documento,31|string|in:01,02,03,04,05,06,07,08,09,13,14,17,18,19");
+        r.put("des_traslado", "nullable|string|max:100");
         r.put("mod_traslado", "required_unless:tipo_documento,31|string|in:01,02");
         r.put("fecha_traslado", "required|date");
         r.put("fecha_entrega_transportista", "nullable|date");

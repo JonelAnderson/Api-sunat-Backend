@@ -175,7 +175,7 @@ public class GuideEndpoints {
         for (String k : List.of("llegada_ubigeo", "llegada_direccion", "partida_ubigeo", "partida_direccion")) {
             c.put(k, Php.toStr(data.get(k)));
         }
-        for (String k : List.of("llegada_ruc", "llegada_cod_local", "partida_ruc", "partida_cod_local", "observacion")) {
+        for (String k : List.of("llegada_ruc", "llegada_cod_local", "partida_ruc", "partida_cod_local", "observacion", "des_traslado")) {
             c.put(k, data.get(k) == null ? null : Php.toStr(data.get(k)));
         }
         for (String k : List.of("transportista", "vehiculo", "indicadores", "remitente", "doc_relacionado", "datos_subcontratador",
@@ -218,6 +218,10 @@ public class GuideEndpoints {
                 }
                 if (data.get("mod_traslado") == null) {
                     data.put("mod_traslado", actual.get("mod_traslado") == null ? "01" : actual.get("mod_traslado"));
+                }
+                // Quien edita sin conocer el campo no borra la descripción que ya tenía
+                if (!input.containsKey("des_traslado")) {
+                    data.put("des_traslado", actual.get("des_traslado"));
                 }
                 Map<String, Object> ch = columns(data);
                 ch.put("sunat_status", "pendiente");
@@ -407,6 +411,9 @@ public class GuideEndpoints {
         m.put("destinatario", dest);
         Map<String, Object> envio = new LinkedHashMap<>();
         envio.put("cod_traslado", g.get("cod_traslado"));
+        if (g.get("des_traslado") != null) {
+            envio.put("des_traslado", g.get("des_traslado"));
+        }
         envio.put("mod_traslado", g.get("mod_traslado"));
         envio.put("fecha_traslado", g.get("fecha_traslado").toString());
         envio.put("fecha_entrega_transportista", g.get("fecha_entrega_transportista") == null ? null : g.get("fecha_entrega_transportista").toString());

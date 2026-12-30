@@ -104,6 +104,9 @@ public final class DespatchXmlBuilder {
         x.el("cbc:ID", "SUNAT_Envio");
         x.openAttrs("cbc:HandlingCode", "listAgencyName", "PE:SUNAT", "listName", "Motivo de traslado",
                 "listURI", "urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo20").text(envio.codTraslado).close("cbc:HandlingCode");
+        if (envio.desTraslado != null) {
+            x.el("cbc:HandlingInstructions", envio.desTraslado);
+        }
         x.el("cbc:GrossWeightMeasure", "unitCode", envio.undPesoTotal, XmlWriter.nFormat(envio.pesoTotal, 3));
         if (envio.numBultos != null && envio.numBultos != 0) {
             x.el("cbc:TotalTransportHandlingUnitQuantity", envio.numBultos);

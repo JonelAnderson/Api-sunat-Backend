@@ -291,6 +291,12 @@ respuestas no se compararon con el oráculo (la búsqueda sin tildes está en #2
 
 Las notas de crédito y débito no copian estos datos (una nota tipo 03 corrige los datos del pasajero con sus propios ítems).
 
+## Guías: descripción del motivo de traslado
+
+| # | Tipo | Tema | API-PRO (referencia) | Esta API |
+|---|---|---|---|---|
+| 157 | N | `des_traslado` en `POST/PUT /guias-remision` | No existe; una guía con motivo 13 (Otros) salía sin descripción | Campo **opcional** (máx. 100). Con motivo 13 va en `cbc:HandlingInstructions`, después de `HandlingCode`, y en el PDF junto al código; con otros motivos no va al XML. El PUT que no lo envía conserva el guardado, y la respuesta solo lo muestra en `envio` si tiene valor. Migración V15 |
+
 ## Pendiente de registrar en fases siguientes
 
 SIRE (fase posterior).

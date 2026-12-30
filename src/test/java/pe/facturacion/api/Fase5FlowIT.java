@@ -301,6 +301,30 @@ class Fase5FlowIT extends IntegrationTest {
         List<FakeSunat.GreReceived> envios = SUNAT.greReceived.stream().filter(x -> x.name().endsWith("-09-T001-2")).toList();
         assertThat(envios.get(envios.size() - 1).xml()).contains("<cbc:AddressTypeCode listID=\"20666666666\">0001</cbc:AddressTypeCode>");
     }
+    /** Motivo 13 (Otros) con la propia empresa como destinatario: SUNAT exige la descripción. */
+    @Test
+    @Order(8)
+    void guiaPorOtrosMotivosLlevaSuDescripcion() throws Exception {
+        String otros = guia("T001", ",\"des_traslado\":\"VENTA A VARIOS CLIENTES & OTROS\"").replace("\"cod_traslado\":\"01\"", "\"cod_traslado\":\"13\"")
+                .replace("20666666666", RUC);
+        String nombre = "<cbc:HandlingInstructions>VENTA A VARIOS CLIENTES &amp; OTROS</cbc:HandlingInstructions>";
+        SUNAT.responses.put("T001-3", "422:2554");
+        long id = create("/api/v1/guias-remision", otros);
+        await("/api/v1/guias-remision/" + id, x -> sunatEstado(x).equals("rechazado"));
+        SUNAT.responses.remove("T001-3");
+        // Corregirla sin mandar el campo no borra la descripción
+        HttpResponse<String> upd = send("PUT", "/api/v1/guias-remision/" + id,
+                otros.replace(",\"des_traslado\":\"VENTA A VARIOS CLIENTES & OTROS\"", ""), auth);
+        assertThat(upd.statusCode()).as(upd.body()).isEqualTo(200);
+        Map<String, Object> d = await("/api/v1/guias-remision/" + id, x -> sunatEstado(x).equals("aceptado"));
+        assertThat(((Map<?, ?>) d.get("envio")).get("des_traslado")).isEqualTo("VENTA A VARIOS CLIENTES & OTROS");
+        List<FakeSunat.GreReceived> envios = SUNAT.greReceived.stream().filter(x -> x.name().endsWith("-09-T001-3")).toList();
+        assertThat(envios).hasSizeGreaterThan(1).allSatisfy(g -> assertThat(g.xml()).containsPattern("</cbc:HandlingCode>\\s*" + nombre));
+        // Con otro motivo la descripción no va al XML
+        assertThat(SUNAT.greReceived.get(0).xml()).doesNotContain("HandlingInstructions");
+        assertThat(send("POST", "/api/v1/guias-remision", otros.replace("VENTA A", "V".repeat(100)), auth).statusCode()).isEqualTo(422);
+    }
+
     @Test
     @Order(7)
     @SuppressWarnings("unchecked")

@@ -53,6 +53,8 @@ public final class DespatchModels {
 
     public static class Shipment {
         public String codTraslado;
+        /** Solo con el motivo 13 (Otros). */
+        public String desTraslado;
         public String modTraslado;
         public LocalDate fecTraslado;
         public double pesoTotal;
